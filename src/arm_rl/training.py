@@ -87,6 +87,8 @@ def evaluate(model: DQN | PPO, episodes: int = 10, seed: int = 10000) -> dict[st
     for index in range(episodes):
         observation, _ = environment.reset(seed=seed + index)
         total = 0.0
+
+        # Advance one deterministic episode without exploration noise.
         while True:
             action, _ = model.predict(observation, deterministic=True)
             observation, reward, done, truncated, info = environment.step(action)
@@ -94,4 +96,6 @@ def evaluate(model: DQN | PPO, episodes: int = 10, seed: int = 10000) -> dict[st
             if done or truncated:
                 results.append((total, info['distance'], info['is_success']))
                 break
+
+    # Average each metric over the same goal set.
     return dict(zip(('return', 'distance', 'success'), np.mean(results, axis=0).tolist()))

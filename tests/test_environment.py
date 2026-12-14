@@ -14,6 +14,8 @@ def test_interfaces() -> None:
     # Run Gymnasium checks independently for both action spaces.
     discrete = Reach(True)
     continuous = Reach(False)
+
+    # Validate reset and step outputs for each action encoding.
     for environment in (discrete, continuous):
         check_env(environment, skip_render_check=True)
 

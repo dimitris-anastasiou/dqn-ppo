@@ -32,6 +32,8 @@ class Reach(gym.Env):
         self.horizon = horizon
         self.arm = Chain([1, 1], [0.1, 0.1], friction=0.1, gravity=0)
         self.discrete = discrete
+
+        # Keep the torque encoding separate from the shared observation layout.
         self.action_space = spaces.Discrete(len(TORQUES)) if discrete else spaces.Box(-1., 1., (2,), dtype=np.float32)
         self.observation_space = spaces.Box(-np.inf, np.inf, (8,), dtype=np.float32)
 
@@ -85,6 +87,8 @@ class Reach(gym.Env):
         # Reject invalid commands before changing the physical state.
         if not self.action_space.contains(action):
             raise ValueError('Action outside torque space')
+
+        # Map a discrete index or use the bounded continuous command directly.
         torque = TORQUES[action] if self.discrete else action
         self.state = self.arm.step(self.state, torque, 0.01)
         self.steps += 1
@@ -94,6 +98,8 @@ class Reach(gym.Env):
         distance = float(np.linalg.norm(position - self.goal))
         speed = float(np.linalg.norm(velocity))
         success = distance <= 0.05 and speed <= 0.1
+
+        # Penalize distance, speed and effort while rewarding settled reaches.
         reward = -distance - 0.02 * speed - 0.001 * float(torque @ torque) + 5 * success
         info = {'distance': distance, 'speed': speed, 'is_success': success}
         return self._observe(), reward, success, self.steps >= self.horizon and not success, info

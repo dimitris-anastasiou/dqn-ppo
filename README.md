@@ -1,23 +1,78 @@
-# Learning Forward Dynamics of a Robotic Arm Using Reinforcement Learning Algorithms
+# DQN and PPO for Planar Arm Reaching
 
-## Objective
-This project involves developing advanced models for learning the forward dynamics of a robotic arm using reinforcement learning algorithms, specifically Deep Q-Networks (DQN) and Proximal Policy Optimization (PPO). The objective is to accurately predict the future states of a 2-link robotic arm based on applied torques and current states.
+`arm_rl` trains reaching policies for a horizontal two-link arm. The original scripts learned control policies. Forward dynamics now come from the separately tested planar chain package.
 
-## Project Structure
-- **dqn/**: Contains source code for the DQN model.
-  - `dqn_architecture.py`: Defines the Q-network architecture.
-  - `dqn_train.py`: Script to train the DQN model.
-  - `replay_buffer.py`: Implements the replay buffer for experience replay.
-- **ppo/**: Contains source code for the PPO model.
-  - `parallel_env.py`: Implements parallel environments to speed up training.
-  - `ppo_network.py`: Script to train the PPO model using Stable-Baselines3.
+- **DQN** maps five discrete choices to paired joint torques.
+- **PPO** uses continuous actions with configurable parallel rollout environments.
+- **Evaluation** compares deterministic policies on common seeded targets.
 
-## Setup Instructions
-1. Clone the repository:
-  ```sh
-  git clone https://github.com/username/robotic-arm-dynamics-rl.git
-  ```
-2. Navigate to the project directory:
-  ```sh
-  cd dqn-ppo
-  ```
+Training uses Stable-Baselines3 and Gymnasium. No external renderer, ROS installation or robot hardware is required.
+
+| Document | Contents |
+|---|---|
+| [Architecture](docs/architecture.md) | Model assumptions, equations and algorithm |
+| [Standalone Usage](docs/standalone_usage.md) | Installation, API and input conventions |
+| [Standalone Testing](docs/testing.md) | Software tests and coverage |
+
+
+---
+
+
+
+## Table of Contents
+
+- [Installation & Setup](#installation--setup)
+  - [Dependencies](#dependencies)
+  - [Installation](#installation)
+- [Usage](#usage)
+- [Important Notes](#important-notes)
+
+
+---
+
+
+
+## Installation & Setup
+
+
+### Dependencies
+
+Use Python 3.10 or newer, Git and a shell with `venv` support. CI runs on Python 3.12. The Python installer fetches [planar dynamics](https://github.com/dimitris-anastasiou/dynamics-engine-2d-kinematic-chains/tree/136ebd9a188a4ab1944b034d71d456eff48585b3) at the revision pinned in `pyproject.toml`. No sibling checkout is required.
+
+
+### Installation
+
+In Bash on Linux, clone the repository and install it into a fresh environment.
+
+```bash
+git clone https://github.com/dimitris-anastasiou/dqn-ppo.git
+cd dqn-ppo
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install .
+```
+
+
+---
+
+
+
+## Usage
+
+From the repository root with the environment active, run the CPU example.
+
+```bash
+python -m arm_rl
+```
+
+See [Standalone Usage](docs/standalone_usage.md) to use the package in your own software and [Architecture](docs/architecture.md) for the assumptions behind the output. [MIT license](LICENSE).
+
+
+---
+
+
+
+> ## IMPORTANT NOTES
+>
+> A successful short run establishes that optimization and checkpoint loading work. It does not establish that the arm reliably reaches targets.
