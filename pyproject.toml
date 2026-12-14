@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arm-rl"
+version = "0.1.0"
+description = "DQN and PPO for Planar Arm Reaching"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ['planar-dynamics @ git+https://github.com/dimitris-anastasiou/dynamics-engine-2d-kinematic-chains.git@136ebd9a188a4ab1944b034d71d456eff48585b3', 'numpy>=1.24', 'gymnasium>=0.29', 'torch>=2.6', 'stable-baselines3>=2.5']
+
+[project.optional-dependencies]
+test = ["pytest>=8", "coverage>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["arm_rl"]
