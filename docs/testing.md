@@ -50,9 +50,9 @@ Inspect `--setup-show` for fixture setup and `-ra` for skips. An empty selection
 
 | Test file | Checks |
 |---|---|
-| `unit/test_arguments.py` | Rejection of invalid training settings |
+| `unit/test_arguments.py` | Training settings and exploration limits |
 | `integration/test_environment.py` | Gymnasium interfaces, torque mapping and episode endings |
-| `integration/test_training.py` | Updates, checkpoint reload and deterministic evaluation |
+| `integration/test_training.py` | Replay updates, checkpoint reload and deterministic evaluation |
 | `integration/test_cli.py` | Command arguments and archive creation |
 
 

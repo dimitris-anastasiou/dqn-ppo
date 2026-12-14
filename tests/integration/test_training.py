@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from arm_rl.dqn import learn
 from arm_rl.training import evaluate, load, train
 
 
@@ -31,3 +32,14 @@ def test_checkpoint(tmp_path: Path, algorithm: str, workers: int) -> None:
     assert evaluate(restored, 1) == evaluate(policy, 1)
     with pytest.raises(ValueError):
         evaluate(restored, 0)
+
+
+def test_replay() -> None:
+    """
+    Verify the first optimizer update changes the seeded policy.
+    """
+    # Compare weights immediately before and after replay becomes eligible.
+    before = learn(64, 7, exploration=1.0)
+    after = learn(65, 7, exploration=1.0)
+    assert before.updates == 0 and after.updates == 1
+    assert any(not left.equal(right) for left, right in zip(before.network.parameters(), after.network.parameters()))

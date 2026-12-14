@@ -48,7 +48,7 @@ print(evaluate(policy, episodes=2, seed=10000))
 PY
 ```
 
-The example prints mean return, final distance and success fraction. `Reach(discrete=True)` in `arm_rl.environment` exposes the Gymnasium API. Reset with `options={'goal': [1.0, 0.5]}` for a fixed target. Both DQN variants use one worker. Use `sb3-dqn` for previous Stable-Baselines3 archives and `dqn` for new PyTorch weights. The native trainer expects one worker. PPO rounds the step budget to complete rollouts.
+The example prints mean return, final distance and success fraction. `Reach(discrete=True)` in `arm_rl.environment` exposes the Gymnasium API. Reset with `options={'goal': [1.0, 0.5]}` for a fixed target. Both DQN variants use one worker. The native trainer starts updating after 64 transitions. Use `arm_rl.dqn.learn(steps, seed, exploration=0.1)` for a fixed random-action probability. Use `sb3-dqn` for previous Stable-Baselines3 archives and `dqn` for new PyTorch weights. PPO rounds the step budget to complete rollouts.
 
 
 ---
