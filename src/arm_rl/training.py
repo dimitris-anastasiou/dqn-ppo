@@ -1,4 +1,4 @@
-"""Seeded Stable-Baselines3 training and independent evaluation episodes."""
+"""Seeded policy training and independent evaluation episodes."""
 
 from pathlib import Path
 
@@ -6,6 +6,7 @@ import numpy as np
 from stable_baselines3 import DQN, PPO
 from stable_baselines3.common.env_util import make_vec_env
 
+from .dqn import Policy, learn
 from .environment import Reach
 
 
@@ -13,12 +14,12 @@ from .environment import Reach
 # Policy training
 # ----------------------------------------------------------------------------------------------
 
-def train(algorithm: str, steps: int, seed: int = 42, workers: int = 1) -> DQN | PPO:
+def train(algorithm: str, steps: int, seed: int = 42, workers: int = 1) -> Policy | DQN | PPO:
     """
     Fit a CPU policy without creating environments at import time.
 
     Args:
-        algorithm: Either dqn or ppo.
+        algorithm: Native dqn, sb3-dqn or ppo.
         steps: Requested environment steps, rounded up to full PPO rollouts.
         seed: Independent training seed.
         workers: Number of synchronous vector environments for PPO.
@@ -27,9 +28,13 @@ def train(algorithm: str, steps: int, seed: int = 42, workers: int = 1) -> DQN |
         Trained policy with the original five-action DQN or continuous PPO interface.
     """
     # Match the policy class to its action space.
-    if algorithm not in ('dqn', 'ppo') or steps < 1 or workers < 1 or (algorithm == 'dqn' and workers != 1):
+    if algorithm not in ('dqn', 'sb3-dqn', 'ppo') or steps < 1 or workers < 1 or (algorithm != 'ppo' and workers != 1):
         raise ValueError('Invalid algorithm, budget or worker count')
     if algorithm == 'dqn':
+        return learn(steps, seed)
+
+    # Keep both library baselines available for comparison.
+    if algorithm == 'sb3-dqn':
         model = DQN(
             'MlpPolicy', Reach(True), device='cpu', seed=seed, learning_rate=0.001,
             buffer_size=10000, learning_starts=32, batch_size=32, target_update_interval=100,
@@ -44,28 +49,30 @@ def train(algorithm: str, steps: int, seed: int = 42, workers: int = 1) -> DQN |
     return model
 
 
-def load(algorithm: str, path: Path) -> DQN | PPO:
+def load(algorithm: str, path: Path) -> Policy | DQN | PPO:
     """
     Restore a trusted policy checkpoint for inference.
 
     Args:
         algorithm: Algorithm used for training.
-        path: Local Stable-Baselines3 archive.
+        path: Local PyTorch weights or Stable-Baselines3 archive.
 
     Returns:
         CPU policy without a training environment.
     """
     # Reject unknown formats before deserialization.
-    if algorithm not in ('dqn', 'ppo'):
+    if algorithm not in ('dqn', 'sb3-dqn', 'ppo'):
         raise ValueError('Unknown algorithm')
-    return (DQN if algorithm == 'dqn' else PPO).load(path, device='cpu')
+    if algorithm == 'dqn':
+        return Policy.load(path)
+    return (DQN if algorithm == 'sb3-dqn' else PPO).load(path, device='cpu')
 
 
 # ----------------------------------------------------------------------------------------------
 # Evaluation
 # ----------------------------------------------------------------------------------------------
 
-def evaluate(model: DQN | PPO, episodes: int = 10, seed: int = 10000) -> dict[str, float]:
+def evaluate(model: Policy | DQN | PPO, episodes: int = 10, seed: int = 10000) -> dict[str, float]:
     """
     Measure deterministic performance over a shared sequence of goals.
 
@@ -80,7 +87,7 @@ def evaluate(model: DQN | PPO, episodes: int = 10, seed: int = 10000) -> dict[st
     # Use a fresh environment so evaluation does not change training state.
     if episodes < 1:
         raise ValueError('Expected positive episode count')
-    environment = Reach(isinstance(model, DQN))
+    environment = Reach(not isinstance(model, PPO))
     results = []
 
     # Stop each rollout on either task success or time-limit truncation.

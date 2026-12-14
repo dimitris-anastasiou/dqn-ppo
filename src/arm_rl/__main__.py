@@ -9,7 +9,7 @@ from .training import evaluate, train
 if __name__ == '__main__':
     # Keep the default run short enough for a CPU installation check.
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--algorithm', choices=['dqn', 'ppo'], default='dqn')
+    parser.add_argument('--algorithm', choices=['dqn', 'sb3-dqn', 'ppo'], default='dqn')
     parser.add_argument('--steps', type=int, default=128)
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--workers', type=int, default=1)

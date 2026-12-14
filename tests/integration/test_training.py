@@ -1,4 +1,4 @@
-"""Run short CPU updates and compare restored policy behavior."""
+"""Check updates, checkpoint reload and deterministic evaluation."""
 
 from pathlib import Path
 
@@ -7,7 +7,10 @@ import pytest
 from arm_rl.training import evaluate, load, train
 
 
-@pytest.mark.parametrize('algorithm,workers', [('dqn', 1), ('ppo', 2)])
+pytestmark = pytest.mark.integration
+
+
+@pytest.mark.parametrize('algorithm,workers', [('dqn', 1), ('sb3-dqn', 1), ('ppo', 2)])
 def test_checkpoint(tmp_path: Path, algorithm: str, workers: int) -> None:
     """
     Exercise optimization, serialization and deterministic evaluation.
@@ -19,7 +22,7 @@ def test_checkpoint(tmp_path: Path, algorithm: str, workers: int) -> None:
     """
     # Run enough steps for at least one optimizer update.
     policy = train(algorithm, 128, workers=workers)
-    assert policy._n_updates > 0
+    assert (policy.updates if algorithm == 'dqn' else policy._n_updates) > 0
     path = tmp_path / 'policy.zip'
     policy.save(path)
 
@@ -28,14 +31,3 @@ def test_checkpoint(tmp_path: Path, algorithm: str, workers: int) -> None:
     assert evaluate(restored, 1) == evaluate(policy, 1)
     with pytest.raises(ValueError):
         evaluate(restored, 0)
-
-
-def test_arguments() -> None:
-    """
-    Reject invalid model selections before training or file access.
-    """
-    # Reject unsupported commands without side effects.
-    with pytest.raises(ValueError):
-        train('dqn', 128, workers=2)
-    with pytest.raises(ValueError):
-        load('unknown', Path('missing'))

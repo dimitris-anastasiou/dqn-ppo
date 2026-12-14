@@ -21,7 +21,7 @@ Use `arm_rl` as an installed Python package. See [Architecture](architecture.md)
 
 ## Installation
 
-Use Python 3.10 or newer, Git and a shell with `venv` support. CI runs on Python 3.12. The Python installer fetches [planar dynamics](https://github.com/dimitris-anastasiou/dynamics-engine-2d-kinematic-chains/tree/136ebd9a188a4ab1944b034d71d456eff48585b3) at the revision pinned in `pyproject.toml`. No sibling checkout is required. From the repository root in a fresh Bash shell, run
+Use Python 3.10 or newer, Git and a shell with `venv` support. CI runs on Python 3.12. The Python installer fetches [planar dynamics](https://github.com/dimitris-anastasiou/dynamics-engine-2d-kinematic-chains/tree/30a72e1eb3d9890331eaa8e9885cf1a3ebca17d5) at the revision pinned in `pyproject.toml`. No sibling checkout is required. From the repository root in a fresh Bash shell, run
 
 ```bash
 python3 -m venv .venv
@@ -48,7 +48,7 @@ print(evaluate(policy, episodes=2, seed=10000))
 PY
 ```
 
-The example prints mean return, final distance and success fraction. `Reach(discrete=True)` in `arm_rl.environment` exposes the Gymnasium API. Reset with `options={'goal': [1.0, 0.5]}` for a fixed target. The DQN training path expects one worker. PPO rounds the step budget to complete rollouts.
+The example prints mean return, final distance and success fraction. `Reach(discrete=True)` in `arm_rl.environment` exposes the Gymnasium API. Reset with `options={'goal': [1.0, 0.5]}` for a fixed target. Both DQN variants use one worker. Use `sb3-dqn` for previous Stable-Baselines3 archives and `dqn` for new PyTorch weights. The native trainer expects one worker. PPO rounds the step budget to complete rollouts.
 
 
 ---
@@ -60,12 +60,12 @@ The example prints mean return, final distance and success fraction. `Reach(disc
 From the same environment, train a short DQN run and reload it for separate evaluation.
 
 ```bash
-python -m arm_rl --algorithm dqn --steps 256 --episodes 2 --seed 42 --save policy.zip
+python -m arm_rl --algorithm dqn --steps 256 --episodes 2 --seed 42 --save policy.pt
 python - <<'PY'
 from pathlib import Path
 from arm_rl.training import evaluate, load
 
-print(evaluate(load('dqn', Path('policy.zip')), episodes=2))
+print(evaluate(load('dqn', Path('policy.pt')), episodes=2))
 PY
 ```
 

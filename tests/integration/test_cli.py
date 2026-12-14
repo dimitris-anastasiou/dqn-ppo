@@ -1,10 +1,13 @@
-"""Exercise the installed training command without a long experiment."""
+"""Check command arguments and archive creation."""
 
 import runpy
 import sys
 from pathlib import Path
 
 import pytest
+
+
+pytestmark = pytest.mark.integration
 
 
 def test_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -16,7 +19,7 @@ def test_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch: Restore process arguments after the test.
     """
     # Keep the smoke run long enough for a DQN update.
-    path = tmp_path / 'run.zip'
-    monkeypatch.setattr(sys, 'argv', ['arm_rl', '--steps', '64', '--episodes', '1', '--save', str(path)])
+    path = tmp_path / 'run.pt'
+    monkeypatch.setattr(sys, 'argv', ['arm_rl', '--steps', '220', '--episodes', '1', '--save', str(path)])
     runpy.run_module('arm_rl', run_name='__main__')
     assert path.is_file()

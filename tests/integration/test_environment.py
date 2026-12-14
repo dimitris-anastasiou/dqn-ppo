@@ -1,10 +1,13 @@
-"""Verify reproducible goals and Gymnasium transition contracts."""
+"""Check Gymnasium interfaces, torque mapping and episode endings."""
 
 import numpy as np
 import pytest
 from gymnasium.utils.env_checker import check_env
 
 from arm_rl.environment import Reach, TORQUES
+
+
+pytestmark = pytest.mark.integration
 
 
 def test_interfaces() -> None:

@@ -39,16 +39,21 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 From the same shell, run the complete suite, select a focused case or list tests without executing them.
 
 ```bash
-python -m pytest -v
+python -m pytest -v -ra --setup-show
 python -m pytest -k interfaces
+python -m pytest -m unit
+python -m pytest -m integration
 python -m pytest --collect-only
 ```
 
+Inspect `--setup-show` for fixture setup and `-ra` for skips. An empty selection fails collection. Use `-m unit` for isolated cases and `-m integration` for software interfaces.
+
 | Test file | Checks |
 |---|---|
-| `test_environment.py` | Gymnasium contracts, matched torques and termination versus truncation |
-| `test_training.py` | CPU updates, checkpoint reload and deterministic evaluation for DQN and PPO |
-| `test_cli.py` | Command arguments and archive creation |
+| `unit/test_arguments.py` | Rejection of invalid training settings |
+| `integration/test_environment.py` | Gymnasium interfaces, torque mapping and episode endings |
+| `integration/test_training.py` | Updates, checkpoint reload and deterministic evaluation |
+| `integration/test_cli.py` | Command arguments and archive creation |
 
 
 ---
@@ -61,7 +66,7 @@ From the same directory, start with fresh counters. The source setting in `pypro
 
 ```bash
 coverage erase
-coverage run -m pytest -v
+coverage run -m pytest -v -ra --setup-show
 coverage report -m
 coverage html
 python -m webbrowser "file://$PWD/htmlcov/index.html"

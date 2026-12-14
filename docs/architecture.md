@@ -30,7 +30,7 @@ DQN and PPO for Planar Arm Reaching is implemented in `src/arm_rl`. See [Standal
 
 ## Policies
 
-DQN retains the five original torque pairs `(-1,-1)`, `(-1,1)`, `(0,0)`, `(1,-1)` and `(1,1)` in N m. Stable-Baselines3 provides replay, epsilon-greedy exploration, target-network updates and timeout handling. PPO uses two continuous torques between −1 and 1 N m. It collects synchronous vector rollouts with 64 steps per environment. The action spaces differ, so performance differences cannot be attributed solely to the optimizer.
+DQN retains the five original torque pairs `(-1,-1)`, `(-1,1)`, `(0,0)`, `(1,-1)` and `(1,1)` in N m. The native PyTorch network maps eight observations through two 64-unit ReLU layers to five Q values. It retains greedy action selection, replay capacity 10000, batches of 64, squared Bellman error, discount 0.99 and Adam at 0.001. The target copies weights after episode zero and every ten episodes thereafter. Time limits allow bootstrapping. Training now accepts a step budget in place of a fixed episode count. `sb3-dqn` selects the separate Stable-Baselines3 baseline. PPO uses two continuous torques between −1 and 1 N m. It collects synchronous vector rollouts with 64 steps per environment. The action spaces differ, so performance differences cannot be attributed solely to the optimizer.
 
 
 ---
